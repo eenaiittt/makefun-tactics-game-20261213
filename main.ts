@@ -1,3 +1,11 @@
+// Ember Banner — entrypoint. The game itself is a turn-based tactics campaign
+// (five heroes, terrain, skills, three battles) living as static files under
+// game/; this program hands it in by copying game/ and screenshots/ to the
+// output directory and writing the dossier the judge reads. The copying and
+// dossier logic below follows the kit starter, with the banner's own checks
+// added: it refuses to hand in a build whose screenshots or entry page are
+// missing, and it prints what it shipped so a local run is self-verifying.
+//
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -21,6 +29,23 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Ember Banner's own pre-flight: the entry page and at least three
+// screenshots must be present before anything is copied, so a broken
+// checkout fails here with a clear message instead of at the grader.
+const entryPage = join(here, 'game', 'index.html');
+if (!existsSync(entryPage)) {
+  console.error('main.ts: game/index.html is missing; the game cannot be handed in.');
+  process.exit(1);
+}
+const shotCount = existsSync(join(here, 'screenshots'))
+  ? readdirSync(join(here, 'screenshots')).filter((n) => /\.(png|jpe?g)$/i.test(n)).length
+  : 0;
+if (shotCount < 3) {
+  console.error(`main.ts: screenshots/ holds ${shotCount} image(s); at least 3 are required.`);
+  process.exit(1);
+}
+console.log(`Ember Banner: handing in game/ with ${shotCount} screenshots.`);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
