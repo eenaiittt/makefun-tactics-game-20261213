@@ -1,0 +1,11 @@
+{
+    "description": "Ember Banner \u2014 a turn-based tactics campaign in three battles",
+    "name": "ember-banner",
+    "private": true,
+    "scripts": {
+        "start": "node serve.ts",
+        "test": "node tests/engine.test.mjs"
+    },
+    "type": "module",
+    "version": "1.0.0"
+}
